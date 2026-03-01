@@ -1,0 +1,747 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тренажёр глаголов</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#4CAF50">
+    
+    <link rel="icon" href="https://img.icons8.com/color/96/000000/open-book.png">
+    <link rel="apple-touch-icon" href="https://img.icons8.com/color/96/000000/open-book.png">
+
+    <style>
+    /* ... дальше идут ваши стили (оставьте их без изменений) ... */
+
+        :root {
+            --primary: #4CAF50;
+            --primary-hover: #45a049;
+            --secondary: #2196F3;
+            --secondary-hover: #1976D2;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #777777;
+            --error: #f44336;
+            --success: #e8f5e9;
+            --error-bg: #ffebee;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 { font-size: 22px; margin-bottom: 20px; }
+        h2 { margin-bottom: 15px; font-size: 18px;}
+
+        /* Стартовый экран */
+        #start-screen { display: block; }
+        
+        .settings-group {
+            text-align: left;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .settings-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            background-color: white;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        /* Карточка с глаголом */
+        .verb-card {
+            padding: 20px 15px;
+            border-radius: 15px;
+            background-color: #f9f9f9;
+            margin-bottom: 20px;
+        }
+
+        .translation {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .v1-base {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        /* Поля ввода (Режим 1) */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+            text-align: center;
+            -webkit-appearance: none;
+        }
+
+        input[type="text"]:focus { border-color: var(--primary); }
+        input.correct { border-color: var(--primary); background-color: var(--success); }
+        input.incorrect { border-color: var(--error); background-color: var(--error-bg); }
+
+        /* Варианты ответов (Режим 2) */
+        .choice-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .choice-btn {
+            background-color: white;
+            color: var(--text-main);
+            border: 2px solid #ddd;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .choice-btn:hover { background-color: #f0f0f0; }
+        .choice-btn.correct { background-color: var(--success); border-color: var(--primary); color: var(--primary); }
+        .choice-btn.incorrect { background-color: var(--error-bg); border-color: var(--error); color: var(--error); }
+        .choice-btn:disabled { cursor: not-allowed; }
+
+        /* Кнопки */
+        button.action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button.action-btn:hover { background-color: var(--primary-hover); }
+        button.action-btn:active { transform: scale(0.98); }
+
+        .btn-secondary { background-color: var(--secondary) !important; }
+        .btn-secondary:hover { background-color: var(--secondary-hover) !important; }
+
+        #feedback-msg { margin-top: 10px; font-size: 15px; font-weight: bold; min-height: 22px; }
+
+        /* Экраны */
+        #training-screen, #results-screen { display: none; }
+
+        .result-item {
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 15px;
+        }
+        
+        .result-item span { color: var(--error); font-weight: bold; }
+        textarea.fallback-textarea { position: absolute; left: -9999px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="start-screen">
+        <h1>Настройки тренировки</h1>
+        
+                <div class="settings-group">
+            <label for="verb-count">Количество глаголов:</label>
+            <select id="verb-count">
+                <option value="10">10 глаголов</option>
+                <option value="25">25 глаголов</option>
+                <option value="50">50 глаголов</option>
+                <option value="100">100 глаголов</option>
+                <option value="160">160 глаголов (Все)</option>
+            </select>
+        </div>
+
+        <div class="settings-group">
+            <label>Формат ответа:</label>
+            <div class="radio-group">
+                <label class="radio-label">
+                    <input type="radio" name="mode" value="choice" checked> Выбор из вариантов
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="mode" value="input"> Ввод текста (сложнее)
+                </label>
+            </div>
+        </div>
+
+        <button class="action-btn" onclick="startSession()">Начать тренировку ➔</button>
+    </div>
+
+    <div id="training-screen">
+        <div class="stats">
+            <span id="score-display">Очки: 0</span>
+            <span id="counter-display">1 / 10</span>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="verb-card" id="verb-card">
+            <div class="translation" id="verb-ru">...</div>
+            <div class="v1-base">Infinitive: <strong id="verb-v1">...</strong></div>
+            
+            <div class="input-group" id="input-container">
+                <input type="text" id="input-v2" placeholder="Вторая форма (V2)" autocomplete="off" autocorrect="off" spellcheck="false">
+                <input type="text" id="input-v3" placeholder="Третья форма (V3)" autocomplete="off" autocorrect="off" spellcheck="false">
+            </div>
+
+            <div class="choice-grid" id="choice-container"></div>
+        </div>
+
+        <button class="action-btn" id="action-btn" onclick="handleNextBtn()">Проверить</button>
+        <div id="feedback-msg"></div>
+    </div>
+
+    <div id="results-screen">
+        <h2>Тренировка завершена!</h2>
+        <h1 id="final-score" style="color: var(--primary);">Вы набрали: 0</h1>
+        
+        <div id="mistakes-container" style="display: none;">
+            <p style="text-align: left; margin-bottom: 5px; font-weight: bold;">Ошибки для повторения:</p>
+            <div id="mistakes-list" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #eee; border-radius: 10px;"></div>
+        </div>
+        
+        <button id="copy-btn" class="action-btn btn-secondary" onclick="copyReport()">📋 Скопировать отчёт</button>
+        <button class="action-btn" onclick="goToStart()">🔄 В главное меню</button>
+    </div>
+</div>
+
+<script>
+    // База из 50 глаголов с умышленными ошибками (дистракторами)
+        const allVerbs = [
+        { v1: 'arise', v2: 'arose', v3: 'arisen', ru: 'возникать, появляться', distractors: ['arised / arised', 'arosen / arose', 'arised / arosen'] },
+        { v1: 'awake', v2: 'awoke', v3: 'awoken', ru: 'будить, просыпаться', distractors: ['awaked / awaked', 'awoken / awoke', 'awook / awooken'] },
+        { v1: 'be', v2: 'was/were', v3: 'been', ru: 'быть, находиться', distractors: ['beed / beed', 'been / was', 'was / was'] },
+        { v1: 'bear', v2: 'bore', v3: 'born', ru: 'выносить, рождать', distractors: ['beared / beared', 'born / bore', 'bored / bored'] },
+        { v1: 'beat', v2: 'beat', v3: 'beaten', ru: 'бить, побеждать', distractors: ['beated / beated', 'beaten / beat', 'bot / bot'] },
+        { v1: 'become', v2: 'became', v3: 'become', ru: 'становиться', distractors: ['becomed / becomed', 'become / became', 'becamed / becamed'] },
+        { v1: 'begin', v2: 'began', v3: 'begun', ru: 'начинать', distractors: ['begined / begined', 'begun / began', 'beganned / begunned'] },
+        { v1: 'bend', v2: 'bent', v3: 'bent', ru: 'гнуть, сгибать', distractors: ['bended / bended', 'bent / bended', 'band / bund'] },
+        { v1: 'bet', v2: 'bet', v3: 'bet', ru: 'держать пари', distractors: ['betted / betted', 'bat / bat', 'bot / bot'] },
+        { v1: 'bind', v2: 'bound', v3: 'bound', ru: 'связывать', distractors: ['binded / binded', 'band / bund', 'bounded / bounded'] },
+        { v1: 'bite', v2: 'bit', v3: 'bitten', ru: 'кусать', distractors: ['bited / bited', 'bitten / bit', 'bote / botten'] },
+        { v1: 'bleed', v2: 'bled', v3: 'bled', ru: 'кровоточить', distractors: ['bleeded / bleeded', 'blood / blood', 'blod / blod'] },
+        { v1: 'blow', v2: 'blew', v3: 'blown', ru: 'дуть', distractors: ['blowed / blowed', 'blown / blew', 'blewed / blewed'] },
+        { v1: 'break', v2: 'broke', v3: 'broken', ru: 'ломать', distractors: ['breaked / breaked', 'broken / broke', 'broked / broked'] },
+        { v1: 'breed', v2: 'bred', v3: 'bred', ru: 'разводить (животных)', distractors: ['breeded / breeded', 'brood / brood', 'brud / brud'] },
+        { v1: 'bring', v2: 'brought', v3: 'brought', ru: 'приносить', distractors: ['bringed / bringed', 'brang / brung', 'broughted / broughted'] },
+        { v1: 'broadcast', v2: 'broadcast', v3: 'broadcast', ru: 'транслировать', distractors: ['broadcasted / broadcasted', 'broadcoast / broadcoast', 'broadcest / broadcest'] },
+        { v1: 'build', v2: 'built', v3: 'built', ru: 'строить', distractors: ['builded / builded', 'builted / builted', 'bilt / bilt'] },
+        { v1: 'burn', v2: 'burnt', v3: 'burnt', ru: 'гореть, жечь', distractors: ['burn / burn', 'bornt / bornt', 'barnt / barnt'] },
+        { v1: 'burst', v2: 'burst', v3: 'burst', ru: 'взрываться, прорываться', distractors: ['bursted / bursted', 'borst / borst', 'barst / barst'] },
+        { v1: 'buy', v2: 'bought', v3: 'bought', ru: 'покупать', distractors: ['buyed / buyed', 'boughted / boughted', 'boaght / boaght'] },
+        { v1: 'cast', v2: 'cast', v3: 'cast', ru: 'бросать, кидать', distractors: ['casted / casted', 'cost / cost', 'coast / coast'] },
+        { v1: 'catch', v2: 'caught', v3: 'caught', ru: 'ловить, хватать', distractors: ['catched / catched', 'caughted / caughted', 'cotch / cotched'] },
+        { v1: 'choose', v2: 'chose', v3: 'chosen', ru: 'выбирать', distractors: ['choosed / choosed', 'chosen / chose', 'chossed / chossen'] },
+        { v1: 'cling', v2: 'clung', v3: 'clung', ru: 'цепляться', distractors: ['clinged / clinged', 'clang / clang', 'clong / clong'] },
+        { v1: 'come', v2: 'came', v3: 'come', ru: 'приходить', distractors: ['comed / comed', 'come / came', 'camed / camed'] },
+        { v1: 'cost', v2: 'cost', v3: 'cost', ru: 'стоить', distractors: ['costed / costed', 'cast / cast', 'coast / coast'] },
+        { v1: 'creep', v2: 'crept', v3: 'crept', ru: 'ползать, красться', distractors: ['creeped / creeped', 'crepted / crepted', 'crapt / crapt'] },
+        { v1: 'cut', v2: 'cut', v3: 'cut', ru: 'резать', distractors: ['cutted / cutted', 'cat / cat', 'cot / cot'] },
+        { v1: 'deal', v2: 'dealt', v3: 'dealt', ru: 'иметь дело', distractors: ['dealed / dealed', 'dalt / dalt', 'doalt / doalt'] },
+        { v1: 'dig', v2: 'dug', v3: 'dug', ru: 'копать', distractors: ['digged / digged', 'dag / dag', 'dog / dog'] },
+        { v1: 'do', v2: 'did', v3: 'done', ru: 'делать', distractors: ['doed / doed', 'done / did', 'didded / didded'] },
+        { v1: 'draw', v2: 'drew', v3: 'drawn', ru: 'рисовать, тащить', distractors: ['drawed / drawed', 'drawn / drew', 'drewed / drewed'] },
+        { v1: 'dream', v2: 'dreamt', v3: 'dreamt', ru: 'мечтать, видеть сны', distractors: ['dream / dream', 'dromt / dromt', 'dramt / dramt'] },
+        { v1: 'drink', v2: 'drank', v3: 'drunk', ru: 'пить', distractors: ['drinked / drinked', 'drunk / drank', 'drunken / drunken'] },
+        { v1: 'drive', v2: 'drove', v3: 'driven', ru: 'водить (авто)', distractors: ['drived / drived', 'driven / drove', 'droved / droven'] },
+        { v1: 'eat', v2: 'ate', v3: 'eaten', ru: 'есть, кушать', distractors: ['eated / eated', 'eaten / ate', 'ated / ated'] },
+        { v1: 'fall', v2: 'fell', v3: 'fallen', ru: 'падать', distractors: ['falled / falled', 'fallen / fell', 'felled / felled'] },
+        { v1: 'feed', v2: 'fed', v3: 'fed', ru: 'кормить', distractors: ['feeded / feeded', 'fud / fud', 'fad / fad'] },
+        { v1: 'feel', v2: 'felt', v3: 'felt', ru: 'чувствовать', distractors: ['feeled / feeled', 'felted / felted', 'fell / fallen'] },
+        { v1: 'fight', v2: 'fought', v3: 'fought', ru: 'сражаться, драться', distractors: ['fighted / fighted', 'faught / faught', 'foughted / foughted'] },
+        { v1: 'find', v2: 'found', v3: 'found', ru: 'находить', distractors: ['finded / finded', 'founded / founded', 'fand / fund'] },
+        { v1: 'flee', v2: 'fled', v3: 'fled', ru: 'спасаться бегством', distractors: ['fleed / fleed', 'flied / flied', 'flud / flud'] },
+        { v1: 'fling', v2: 'flung', v3: 'flung', ru: 'кидать, бросать', distractors: ['flinged / flinged', 'flang / flang', 'flong / flong'] },
+        { v1: 'fly', v2: 'flew', v3: 'flown', ru: 'летать', distractors: ['flyed / flied', 'flown / flew', 'flewed / flewed'] },
+        { v1: 'forbid', v2: 'forbade', v3: 'forbidden', ru: 'запрещать', distractors: ['forbided / forbided', 'forbad / forbad', 'forbidden / forbade'] },
+        { v1: 'forecast', v2: 'forecast', v3: 'forecast', ru: 'предсказывать', distractors: ['forecasted / forecasted', 'forecost / forecost', 'forecoast / forecoast'] },
+        { v1: 'forget', v2: 'forgot', v3: 'forgotten', ru: 'забывать', distractors: ['forgetted / forgetted', 'forgotten / forgot', 'forgot / forgot'] },
+        { v1: 'forgive', v2: 'forgave', v3: 'forgiven', ru: 'прощать', distractors: ['forgived / forgived', 'forgiven / forgave', 'forgaved / forgaved'] },
+        { v1: 'freeze', v2: 'froze', v3: 'frozen', ru: 'замерзать, замораживать', distractors: ['freezed / freezed', 'frozen / froze', 'frozed / frozed'] },
+        { v1: 'get', v2: 'got', v3: 'got', ru: 'получать, добираться', distractors: ['getted / getted', 'gotten / gat', 'gotted / gotted'] },
+        { v1: 'give', v2: 'gave', v3: 'given', ru: 'давать', distractors: ['gived / gived', 'given / gave', 'gaved / gaved'] },
+        { v1: 'go', v2: 'went', v3: 'gone', ru: 'идти, ехать', distractors: ['goed / goed', 'gone / went', 'wented / wented'] },
+        { v1: 'grind', v2: 'ground', v3: 'ground', ru: 'молоть, точить', distractors: ['grinded / grinded', 'grand / grand', 'grounded / grounded'] },
+        { v1: 'grow', v2: 'grew', v3: 'grown', ru: 'расти', distractors: ['growed / growed', 'grown / grew', 'grewed / grewed'] },
+        { v1: 'hang', v2: 'hung', v3: 'hung', ru: 'висеть, вешать', distractors: ['hanged / hanged', 'hang / hang', 'hong / hong'] },
+        { v1: 'have', v2: 'had', v3: 'had', ru: 'иметь', distractors: ['haved / haved', 'hadden / hadden', 'has / had'] },
+        { v1: 'hear', v2: 'heard', v3: 'heard', ru: 'слышать', distractors: ['heared / heared', 'hearded / hearded', 'herd / herd'] },
+        { v1: 'hide', v2: 'hid', v3: 'hidden', ru: 'прятать(ся)', distractors: ['hided / hided', 'hidden / hid', 'hod / hodden'] },
+        { v1: 'hit', v2: 'hit', v3: 'hit', ru: 'ударять', distractors: ['hitted / hitted', 'hat / hat', 'hot / hot'] },
+        { v1: 'hold', v2: 'held', v3: 'held', ru: 'держать', distractors: ['holded / holded', 'hald / hald', 'hold / holden'] },
+        { v1: 'hurt', v2: 'hurt', v3: 'hurt', ru: 'причинять боль', distractors: ['hurted / hurted', 'hart / hart', 'hort / hort'] },
+        { v1: 'keep', v2: 'kept', v3: 'kept', ru: 'хранить, держать', distractors: ['keeped / keeped', 'kepted / kepted', 'kap / kap'] },
+        { v1: 'kneel', v2: 'knelt', v3: 'knelt', ru: 'стоять на коленях', distractors: ['kneeled / kneeled', 'knalt / knalt', 'knelted / knelted'] },
+        { v1: 'knit', v2: 'knit', v3: 'knit', ru: 'вязать', distractors: ['knitted / knitted', 'knot / knot', 'knat / knat'] },
+        { v1: 'know', v2: 'knew', v3: 'known', ru: 'знать', distractors: ['knowed / knowed', 'known / knew', 'knewed / knewed'] },
+        { v1: 'lay', v2: 'laid', v3: 'laid', ru: 'класть, стелить', distractors: ['layed / layed', 'lain / lain', 'lied / lied'] },
+        { v1: 'lead', v2: 'led', v3: 'led', ru: 'вести, руководить', distractors: ['leaded / leaded', 'lad / lad', 'lod / lod'] },
+        { v1: 'lean', v2: 'leant', v3: 'leant', ru: 'опираться', distractors: ['leaned / leaned', 'lan / lan', 'lon / lon'] },
+        { v1: 'leap', v2: 'leapt', v3: 'leapt', ru: 'прыгать', distractors: ['leaped / leaped', 'lapt / lapt', 'lopt / lopt'] },
+        { v1: 'learn', v2: 'learnt', v3: 'learnt', ru: 'учить(ся)', distractors: ['learn / learn', 'lorn / lorn', 'larn / larn'] },
+        { v1: 'leave', v2: 'left', v3: 'left', ru: 'оставлять, покидать', distractors: ['leaved / leaved', 'lefted / lefted', 'lief / lief'] },
+        { v1: 'lend', v2: 'lent', v3: 'lent', ru: 'одалживать', distractors: ['lended / lended', 'land / land', 'lond / lond'] },
+        { v1: 'let', v2: 'let', v3: 'let', ru: 'позволять', distractors: ['letted / letted', 'lat / lat', 'lot / lot'] },
+        { v1: 'lie', v2: 'lay', v3: 'lain', ru: 'лежать', distractors: ['lied / lied', 'lain / lay', 'laid / laid'] },
+        { v1: 'light', v2: 'lit', v3: 'lit', ru: 'зажигать, освещать', distractors: ['lighted / lighted', 'lat / lat', 'lot / lot'] },
+        { v1: 'lose', v2: 'lost', v3: 'lost', ru: 'терять', distractors: ['losed / losed', 'losted / losted', 'loosed / loosed'] },
+        { v1: 'make', v2: 'made', v3: 'made', ru: 'делать, создавать', distractors: ['maked / maked', 'maded / maded', 'maken / maken'] },
+        { v1: 'mean', v2: 'meant', v3: 'meant', ru: 'означать', distractors: ['meaned / meaned', 'meanted / meanted', 'mant / mant'] },
+        { v1: 'meet', v2: 'met', v3: 'met', ru: 'встречать(ся)', distractors: ['meeted / meeted', 'metted / metted', 'mat / mat'] },
+        { v1: 'misunderstand', v2: 'misunderstood', v3: 'misunderstood', ru: 'неправильно понять', distractors: ['misunderstanded / misunderstanded', 'misunderstud / misunderstud', 'misunderstooded'] },
+        { v1: 'overcome', v2: 'overcame', v3: 'overcome', ru: 'преодолевать', distractors: ['overcomed / overcomed', 'overcome / overcame', 'overcamed'] },
+        { v1: 'overdo', v2: 'overdid', v3: 'overdone', ru: 'перестараться', distractors: ['overdoed / overdoed', 'overdone / overdid', 'overdidded'] },
+        { v1: 'overhear', v2: 'overheard', v3: 'overheard', ru: 'подслушивать', distractors: ['overheared / overheared', 'overhearded', 'overherd'] },
+        { v1: 'take', v2: 'took', v3: 'taken', ru: 'брать', distractors: ['taked / taked', 'taken / took', 'tooked / tooked'] },
+        { v1: 'teach', v2: 'taught', v3: 'taught', ru: 'учить, обучать', distractors: ['teached / teached', 'taughted / taughted', 'tought / tought'] },
+        { v1: 'tear', v2: 'tore', v3: 'torn', ru: 'рвать', distractors: ['teared / teared', 'torn / tore', 'tored / tored'] },
+        { v1: 'tell', v2: 'told', v3: 'told', ru: 'рассказывать', distractors: ['telled / telled', 'tolded / tolded', 'tolt / tolt'] },
+        { v1: 'think', v2: 'thought', v3: 'thought', ru: 'думать', distractors: ['thinked / thinked', 'thoughted / thoughted', 'thank / thunk'] },
+        { v1: 'throw', v2: 'threw', v3: 'thrown', ru: 'бросать', distractors: ['throwed / throwed', 'thrown / threw', 'threwed / threwed'] },
+        { v1: 'thrust', v2: 'thrust', v3: 'thrust', ru: 'толкать', distractors: ['thrusted / thrusted', 'thrast / thrast', 'throst / throst'] },
+        { v1: 'understand', v2: 'understood', v3: 'understood', ru: 'понимать', distractors: ['understanded / understanded', 'understud / understud', 'understooded'] },
+        { v1: 'undertake', v2: 'undertook', v3: 'undertaken', ru: 'предпринимать', distractors: ['undertaked / undertaked', 'undertaken / undertook', 'undertooked'] },
+        { v1: 'upset', v2: 'upset', v3: 'upset', ru: 'расстраивать', distractors: ['upsetted / upsetted', 'upsat / upsat', 'upsot / upsot'] },
+        { v1: 'wake', v2: 'woke', v3: 'woken', ru: 'просыпаться, будить', distractors: ['waked / waked', 'woken / woke', 'woked / woked'] },
+        { v1: 'wear', v2: 'wore', v3: 'worn', ru: 'носить (одежду)', distractors: ['weared / weared', 'worn / wore', 'wored / wored'] },
+        { v1: 'weave', v2: 'wove', v3: 'woven', ru: 'ткать, плести', distractors: ['weaved / weaved', 'woven / wove', 'woved / woved'] },
+        { v1: 'weep', v2: 'wept', v3: 'wept', ru: 'плакать', distractors: ['weeped / weeped', 'wepted / wepted', 'wapt / wapt'] },
+        { v1: 'win', v2: 'won', v3: 'won', ru: 'побеждать', distractors: ['winned / winned', 'wonned / wonned', 'wan / wun'] },
+        { v1: 'wind', v2: 'wound', v3: 'wound', ru: 'наматывать, заводить', distractors: ['winded / winded', 'wand / wand', 'wounded / wounded'] },
+        { v1: 'withdraw', v2: 'withdrew', v3: 'withdrawn', ru: 'снимать, изымать', distractors: ['withdrawed / withdrawed', 'withdrawn / withdrew', 'withdrewed'] },
+        { v1: 'wring', v2: 'wrung', v3: 'wrung', ru: 'выжимать', distractors: ['wringed / wringed', 'wrang / wrang', 'wrong / wrong'] },
+        { v1: 'write', v2: 'wrote', v3: 'written', ru: 'писать', distractors: ['writed / writed', 'written / wrote', 'wroted / wroted'] },
+        { v1: 'read', v2: 'read', v3: 'read', ru: 'читать', distractors: ['readed / readed', 'red / red', 'ridden / ridden'] },
+        { v1: 'run', v2: 'ran', v3: 'run', ru: 'бежать', distractors: ['runned / runned', 'run / ran', 'ranned / ranned'] },
+        { v1: 'say', v2: 'said', v3: 'said', ru: 'сказать', distractors: ['sayed / sayed', 'saided / saided', 'sad / sad'] },
+        { v1: 'stand', v2: 'stood', v3: 'stood', ru: 'стоять', distractors: ['standed / standed', 'stooded / stooded', 'stand / stund'] },
+        { v1: 'sit', v2: 'sat', v3: 'sat', ru: 'сидеть', distractors: ['sitted / sitted', 'sat / sitten', 'sated / sated'] },
+        { v1: 'sleep', v2: 'slept', v3: 'slept', ru: 'спать', distractors: ['sleeped / sleeped', 'slepted / slepted', 'slapt / slapt'] },
+        { v1: 'swim', v2: 'swam', v3: 'swum', ru: 'плавать', distractors: ['swimmed / swimmed', 'swum / swam', 'swammed / swammed'] },
+        { v1: 'pay', v2: 'paid', v3: 'paid', ru: 'платить', distractors: ['payed / payed', 'paided / paided', 'pade / pade'] },
+        { v1: 'partake', v2: 'partook', v3: 'partaken', ru: 'принимать участие', distractors: ['partaked / partaked', 'partaken / partook', 'partooked'] },
+        { v1: 'prove', v2: 'proved', v3: 'proven', ru: 'доказывать', distractors: ['prove / prove', 'proove / proove', 'praved / praved'] },
+        { v1: 'put', v2: 'put', v3: 'put', ru: 'класть', distractors: ['putted / putted', 'pat / pat', 'pot / pot'] },
+        { v1: 'quit', v2: 'quit', v3: 'quit', ru: 'покидать, бросать', distractors: ['quitted / quitted', 'quat / quat', 'quot / quot'] },
+        { v1: 'redo', v2: 'redid', v3: 'redone', ru: 'переделывать', distractors: ['redoed / redoed', 'redone / redid', 'redidded'] },
+        { v1: 'ride', v2: 'rode', v3: 'ridden', ru: 'ездить верхом', distractors: ['rided / rided', 'ridden / rode', 'roded / roded'] },
+        { v1: 'ring', v2: 'rang', v3: 'rung', ru: 'звонить', distractors: ['ringed / ringed', 'rung / rang', 'ranged / ranged'] },
+        { v1: 'rise', v2: 'rose', v3: 'risen', ru: 'подниматься', distractors: ['rised / rised', 'risen / rose', 'rosed / rosed'] },
+        { v1: 'saw', v2: 'sawed', v3: 'sawn', ru: 'пилить', distractors: ['saw / saw', 'sawn / sawed', 'so / so'] },
+        { v1: 'see', v2: 'saw', v3: 'seen', ru: 'видеть', distractors: ['seed / seed', 'seen / saw', 'sawed / sawed'] },
+        { v1: 'seek', v2: 'sought', v3: 'sought', ru: 'искать', distractors: ['seeked / seeked', 'saught / saught', 'soughted / soughted'] },
+        { v1: 'sell', v2: 'sold', v3: 'sold', ru: 'продавать', distractors: ['selled / selled', 'sald / sald', 'solded / solded'] },
+        { v1: 'send', v2: 'sent', v3: 'sent', ru: 'посылать', distractors: ['sended / sended', 'sand / sand', 'sont / sont'] },
+        { v1: 'set', v2: 'set', v3: 'set', ru: 'устанавливать', distractors: ['setted / setted', 'sat / sat', 'sot / sot'] },
+        { v1: 'sew', v2: 'sewed', v3: 'sewn', ru: 'шить', distractors: ['sew / sew', 'sewn / sewed', 'sow / sow'] },
+        { v1: 'shake', v2: 'shook', v3: 'shaken', ru: 'трясти', distractors: ['shaked / shaked', 'shaken / shook', 'shooked / shooked'] },
+        { v1: 'shave', v2: 'shaved', v3: 'shaven', ru: 'брить(ся)', distractors: ['shave / shave', 'shoven / shoven', 'shove / shove'] },
+        { v1: 'shed', v2: 'shed', v3: 'shed', ru: 'проливать (слезы)', distractors: ['shedded / shedded', 'shad / shad', 'shod / shod'] },
+        { v1: 'shine', v2: 'shone', v3: 'shone', ru: 'светить, сиять', distractors: ['shined / shined', 'shan / shan', 'shoned / shoned'] },
+        { v1: 'shoot', v2: 'shot', v3: 'shot', ru: 'стрелять', distractors: ['shooted / shooted', 'shat / shat', 'shotted / shotted'] },
+        { v1: 'show', v2: 'showed', v3: 'shown', ru: 'показывать', distractors: ['show / show', 'shown / showed', 'shew / shew'] },
+        { v1: 'shrink', v2: 'shrank', v3: 'shrunk', ru: 'съеживаться', distractors: ['shrinked / shrinked', 'shrunk / shrank', 'shranked'] },
+        { v1: 'shut', v2: 'shut', v3: 'shut', ru: 'закрывать', distractors: ['shutted / shutted', 'shat / shat', 'shot / shot'] },
+        { v1: 'sing', v2: 'sang', v3: 'sung', ru: 'петь', distractors: ['singed / singed', 'sung / sang', 'sanged / sanged'] },
+        { v1: 'sink', v2: 'sank', v3: 'sunk', ru: 'тонуть, опускаться', distractors: ['sinked / sinked', 'sunk / sank', 'sanked / sanked'] },
+        { v1: 'slay', v2: 'slew', v3: 'slain', ru: 'убивать', distractors: ['slayed / slayed', 'slain / slew', 'slewed / slewed'] },
+        { v1: 'slide', v2: 'slid', v3: 'slid', ru: 'скользить', distractors: ['slided / slided', 'slid / slidden', 'slade / slade'] },
+        { v1: 'sling', v2: 'slung', v3: 'slung', ru: 'швырять', distractors: ['slinged / slinged', 'slang / slang', 'slong / slong'] },
+        { v1: 'slink', v2: 'slunk', v3: 'slunk', ru: 'красться', distractors: ['slinked / slinked', 'slank / slank', 'slonked / slonked'] },
+        { v1: 'slit', v2: 'slit', v3: 'slit', ru: 'разрезать вдоль', distractors: ['slitted / slitted', 'slat / slat', 'slot / slot'] },
+        { v1: 'smell', v2: 'smelt', v3: 'smelt', ru: 'пахнуть, нюхать', distractors: ['smell / smell', 'smolt / smolt', 'smalt / smalt'] },
+        { v1: 'smite', v2: 'smote', v3: 'smitten', ru: 'поражать', distractors: ['smited / smited', 'smitten / smote', 'smoted / smoted'] },
+        { v1: 'sow', v2: 'sowed', v3: 'sown', ru: 'сеять', distractors: ['sow / sow', 'sown / sowed', 'saw / saw'] },
+        { v1: 'speak', v2: 'spoke', v3: 'spoken', ru: 'говорить', distractors: ['speaked / speaked', 'spoken / spoke', 'spoked / spoked'] },
+        { v1: 'speed', v2: 'sped', v3: 'sped', ru: 'мчаться', distractors: ['speeded / speeded', 'spad / spad', 'spod / spod'] },
+        { v1: 'spell', v2: 'spelt', v3: 'spelt', ru: 'писать, читать по буквам', distractors: ['spell / spell', 'spolt / spolt', 'spalt / spalt'] },
+        { v1: 'spend', v2: 'spent', v3: 'spent', ru: 'тратить', distractors: ['spended / spended', 'spand / spand', 'spond / spond'] },
+        { v1: 'spill', v2: 'spilt', v3: 'spilt', ru: 'проливать', distractors: ['spill / spill', 'spalt / spalt', 'spolt / spolt'] },
+        { v1: 'spin', v2: 'spun', v3: 'spun', ru: 'крутить(ся)', distractors: ['spinned / spinned', 'span / span', 'spon / spon'] },
+        { v1: 'spit', v2: 'spat', v3: 'spat', ru: 'плевать', distractors: ['spitted / spitted', 'spot / spot', 'spit / spitten'] },
+        { v1: 'split', v2: 'split', v3: 'split', ru: 'раскалывать', distractors: ['splitted / splitted', 'splat / splat', 'splot / splot'] },
+        { v1: 'spoil', v2: 'spoilt', v3: 'spoilt', ru: 'портить', distractors: ['spoil / spoil', 'spalt / spalt', 'spolt / spolt'] },
+        { v1: 'spread', v2: 'spread', v3: 'spread', ru: 'распространять', distractors: ['spreaded / spreaded', 'sproad / sproad', 'sprad / sprad'] },
+        { v1: 'spring', v2: 'sprang', v3: 'sprung', ru: 'прыгать, возникать', distractors: ['springed / springed', 'sprung / sprang', 'spranged'] },
+        { v1: 'steal', v2: 'stole', v3: 'stolen', ru: 'красть', distractors: ['stealed / stealed', 'stolen / stole', 'stoled / stoled'] },
+        { v1: 'stick', v2: 'stuck', v3: 'stuck', ru: 'приклеивать(ся)', distractors: ['sticked / sticked', 'stack / stack', 'stucked / stucked'] },
+        { v1: 'sting', v2: 'stung', v3: 'stung', ru: 'жалить', distractors: ['stinged / stinged', 'stang / stang', 'stong / stong'] },
+        { v1: 'stink', v2: 'stank', v3: 'stunk', ru: 'вонять', distractors: ['stinked / stinked', 'stunk / stank', 'stanked / stanked'] },
+        { v1: 'stride', v2: 'strode', v3: 'stridden', ru: 'шагать', distractors: ['strided / strided', 'stridden / strode', 'stroded / stroded'] },
+        { v1: 'strike', v2: 'struck', v3: 'struck', ru: 'ударять, бастовать', distractors: ['striked / striked', 'strake / strake', 'strucked / strucked'] },
+        { v1: 'string', v2: 'strung', v3: 'strung', ru: 'нанизывать', distractors: ['stringed / stringed', 'strang / strang', 'strong / strong'] },
+        { v1: 'strive', v2: 'strove', v3: 'striven', ru: 'стремиться', distractors: ['strived / strived', 'striven / strove', 'stroved / stroved'] },
+        { v1: 'swear', v2: 'swore', v3: 'sworn', ru: 'клясться, ругаться', distractors: ['sweared / sweared', 'sworn / swore', 'swored / swored'] },
+        { v1: 'sweep', v2: 'swept', v3: 'swept', ru: 'мести, подметать', distractors: ['sweeped / sweeped', 'swepted / swepted', 'swapt / swapt'] },
+        { v1: 'swell', v2: 'swelled', v3: 'swollen', ru: 'опухать', distractors: ['swell / swell', 'swollen / swelled', 'swall / swall'] },
+        { v1: 'swing', v2: 'swung', v3: 'swung', ru: 'качать(ся)', distractors: ['swinged / swinged', 'swang / swang', 'swong / swong'] }
+    ];
+
+
+    let currentSessionVerbs = [];
+    let sessionLength = 10;
+    let mode = 'choice'; // 'choice' или 'input'
+    
+    let currentIndex = 0;
+    let score = 0;
+    let mistakes = [];
+    let state = 'answering'; // 'answering' или 'checked'
+
+    // Элементы
+    const elRu = document.getElementById('verb-ru');
+    const elV1 = document.getElementById('verb-v1');
+    const inputContainer = document.getElementById('input-container');
+    const inputV2 = document.getElementById('input-v2');
+    const inputV3 = document.getElementById('input-v3');
+    const choiceContainer = document.getElementById('choice-container');
+    const actionBtn = document.getElementById('action-btn');
+    const feedbackMsg = document.getElementById('feedback-msg');
+    
+    function shuffle(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function goToStart() {
+        document.getElementById('start-screen').style.display = 'block';
+        document.getElementById('training-screen').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'none';
+    }
+
+    function startSession() {
+        sessionLength = parseInt(document.getElementById('verb-count').value);
+        mode = document.querySelector('input[name="mode"]:checked').value;
+        
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('training-screen').style.display = 'block';
+        
+        currentSessionVerbs = shuffle(allVerbs).slice(0, sessionLength);
+        currentIndex = 0;
+        score = 0;
+        mistakes = [];
+        
+        loadVerb();
+    }
+
+    function loadVerb() {
+        state = 'answering';
+        const verb = currentSessionVerbs[currentIndex];
+        
+        elRu.textContent = verb.ru;
+        elV1.textContent = verb.v1;
+        feedbackMsg.textContent = '';
+        
+        if (mode === 'input') {
+            inputContainer.style.display = 'flex';
+            choiceContainer.style.display = 'none';
+            actionBtn.style.display = 'block';
+            actionBtn.textContent = 'Проверить';
+            
+            inputV2.value = ''; inputV3.value = '';
+            inputV2.className = ''; inputV3.className = '';
+            inputV2.disabled = false; inputV3.disabled = false;
+            
+        } else {
+            inputContainer.style.display = 'none';
+            choiceContainer.style.display = 'grid';
+            actionBtn.style.display = 'none'; // Скрываем кнопку, переход по клику на вариант
+            
+            generateChoices(verb);
+        }
+        
+        updateStats();
+    }
+
+    function generateChoices(verb) {
+        choiceContainer.innerHTML = '';
+        let correctOption = `${verb.v2} / ${verb.v3}`;
+        let options = [correctOption, ...verb.distractors];
+        options = shuffle(options);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.textContent = opt;
+            btn.onclick = () => checkChoiceAnswer(opt === correctOption, opt, btn, verb);
+            choiceContainer.appendChild(btn);
+        });
+    }
+
+    function updateStats() {
+        document.getElementById('score-display').textContent = `Очки: ${score}`;
+        document.getElementById('counter-display').textContent = `${currentIndex + 1} / ${sessionLength}`;
+        document.getElementById('progress-bar').style.width = `${(currentIndex / sessionLength) * 100}%`;
+    }
+
+    // Проверка для режима выбора вариантов
+    function checkChoiceAnswer(isCorrect, selectedText, btnElement, verb) {
+        if (state !== 'answering') return;
+        
+        const allBtns = choiceContainer.querySelectorAll('.choice-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (isCorrect) {
+            btnElement.classList.add('correct');
+            score++;
+            feedbackMsg.style.color = 'var(--primary)';
+            feedbackMsg.textContent = 'Отлично!';
+        } else {
+            btnElement.classList.add('incorrect');
+            // Подсвечиваем правильный
+            allBtns.forEach(b => {
+                if (b.textContent === `${verb.v2} / ${verb.v3}`) b.classList.add('correct');
+            });
+            feedbackMsg.style.color = 'var(--error)';
+            feedbackMsg.innerHTML = `Ошибка. Правильно: <strong>${verb.v2} / ${verb.v3}</strong>`;
+            mistakes.push(verb);
+        }
+
+        actionBtn.style.display = 'block';
+        actionBtn.textContent = 'Дальше ➔';
+        state = 'checked';
+    }
+
+    // Проверка для режима ввода текста
+    function handleNextBtn() {
+        if (state === 'answering' && mode === 'input') {
+            const verb = currentSessionVerbs[currentIndex];
+            const userV2 = inputV2.value.toLowerCase().trim().replace(/ё/g, 'е');
+            const userV3 = inputV3.value.toLowerCase().trim().replace(/ё/g, 'е');
+            
+            const isV2Correct = verb.v2.split('/').includes(userV2);
+            const isV3Correct = userV3 === verb.v3;
+
+            inputV2.className = isV2Correct ? 'correct' : 'incorrect';
+            inputV3.className = isV3Correct ? 'correct' : 'incorrect';
+            inputV2.disabled = true; inputV3.disabled = true;
+
+            if (isV2Correct && isV3Correct) {
+                score++;
+                feedbackMsg.style.color = 'var(--primary)';
+                feedbackMsg.textContent = 'Отлично!';
+            } else {
+                feedbackMsg.style.color = 'var(--error)';
+                feedbackMsg.innerHTML = `Ошибка. Правильно: <strong>${verb.v2}</strong> и <strong>${verb.v3}</strong>`;
+                mistakes.push(verb);
+            }
+
+            actionBtn.textContent = 'Дальше ➔';
+            state = 'checked';
+        } else {
+            currentIndex++;
+            if (currentIndex < sessionLength) loadVerb();
+            else showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('progress-bar').style.width = '100%';
+        setTimeout(() => {
+            document.getElementById('training-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'block';
+            
+            document.getElementById('final-score').textContent = `Вы набрали: ${score} из ${sessionLength}`;
+            
+            const mistakesList = document.getElementById('mistakes-list');
+            const mistakesContainer = document.getElementById('mistakes-container');
+            mistakesList.innerHTML = '';
+            
+            if (mistakes.length === 0) {
+                mistakesContainer.style.display = 'none';
+            } else {
+                mistakesContainer.style.display = 'block';
+                mistakes.forEach(verb => {
+                    mistakesList.innerHTML += `
+                        <div class="result-item">
+                            <div><strong>${verb.ru}</strong> (${verb.v1})</div>
+                            <div>Правильно: <span>${verb.v2} / ${verb.v3}</span></div>
+                        </div>
+                    `;
+                });
+            }
+        }, 300);
+    }
+
+    // Безопасное копирование, работающее локально на телефонах
+    function copyReport() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        
+        let modeText = mode === 'choice' ? "Тест с вариантами" : "Ввод вручную";
+        let reportText = `📅 ${dateStr} в ${timeStr} | Режим: ${modeText}\n`;
+        reportText += `🏆 Результат: ${score} из ${sessionLength}\n\n`;
+
+        if (mistakes.length > 0) {
+            reportText += `❌ Ошибки для повторения:\n`;
+            mistakes.forEach(m => reportText += `- ${m.v1} (${m.v2}, ${m.v3}) — ${m.ru}\n`);
+        } else {
+            reportText += `✅ Ошибок нет! Идеальное прохождение.\n`;
+        }
+
+        // Попытка копирования через старый проверенный API
+        const textArea = document.createElement("textarea");
+        textArea.value = reportText;
+        textArea.style.position = "fixed"; 
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        
+        textArea.focus();
+        textArea.select();
+
+        try {
+            const successful = document.execCommand('copy');
+            if (successful) {
+                const copyBtn = document.getElementById('copy-btn');
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '✅ Скопировано в буфер!';
+                copyBtn.style.backgroundColor = 'var(--primary)';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.style.backgroundColor = 'var(--secondary)';
+                }, 2500);
+            } else {
+                alert("Браузер заблокировал автоматическое копирование. Пожалуйста, выделите текст внизу экрана и скопируйте его.");
+                showManualCopyBox(reportText);
+            }
+        } catch (err) {
+            alert("Ошибка при копировании. Выделите текст внизу экрана вручную.");
+            showManualCopyBox(reportText);
+        }
+        
+        document.body.removeChild(textArea);
+    }
+
+    // Резервный блок, если копирование не сработает даже с новым кодом
+    function showManualCopyBox(text) {
+        let existingBox = document.getElementById('manual-copy-box');
+        if(existingBox) existingBox.remove();
+        
+        let box = document.createElement("textarea");
+        box.id = "manual-copy-box";
+        box.value = text;
+        box.style.width = "100%";
+        box.style.height = "150px";
+        box.style.marginTop = "15px";
+        box.style.padding = "10px";
+        box.style.borderRadius = "10px";
+        document.getElementById('results-screen').appendChild(box);
+    }
+
+    // Обработка нажатия Enter для режима ввода
+    document.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && state === 'answering' && mode === 'input') {
+            handleNextBtn();
+        } else if (e.key === 'Enter' && state === 'checked') {
+            handleNextBtn();
+        }
+    });
+
+    // Показываем стартовый экран при загрузке
+    goToStart();
+</script>
+
+</body>
+</html>
